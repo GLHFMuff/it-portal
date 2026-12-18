@@ -1,0 +1,17 @@
+<service>
+  <id>ITPortal-PHP</id>
+  <name>IT Portal PHP-CGI</name>
+  <description>PHP FastCGI runtime for IT Operations Portal.</description>
+  <executable>C:\ITPortal\php\php-cgi.exe</executable>
+  <arguments>-b 127.0.0.1:9000 -c C:\ITPortal\php\php.ini</arguments>
+  <workingdirectory>C:\ITPortal\app</workingdirectory>
+  <env name="PHP_FCGI_MAX_REQUESTS" value="500"/>
+  <startmode>Automatic</startmode>
+  <onfailure action="restart" delay="5 sec"/>
+  <onfailure action="restart" delay="10 sec"/>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+  <logpath>C:\ITPortal\logs</logpath>
+</service>

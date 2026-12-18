@@ -1,0 +1,17 @@
+<service>
+  <id>ITPortal-Caddy</id>
+  <name>IT Portal Caddy Web Server</name>
+  <description>Caddy reverse proxy and static server for IT Operations Portal.</description>
+  <executable>C:\ITPortal\caddy\caddy.exe</executable>
+  <arguments>run --config C:\ITPortal\caddy\Caddyfile</arguments>
+  <workingdirectory>C:\ITPortal\caddy</workingdirectory>
+  <depend>ITPortal-PHP</depend>
+  <startmode>Automatic</startmode>
+  <onfailure action="restart" delay="5 sec"/>
+  <onfailure action="restart" delay="10 sec"/>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+  <logpath>C:\ITPortal\logs</logpath>
+</service>
