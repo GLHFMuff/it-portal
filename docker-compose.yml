@@ -1,0 +1,24 @@
+services:
+  app:
+    build: .
+    container_name: itportal-app
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+    volumes:
+      - ./database:/var/www/html/database
+      - ./storage/app/private:/var/www/html/storage/app/private
+      - ./.env:/var/www/html/.env
+
+  web:
+    image: nginx:alpine
+    container_name: itportal-web
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./public:/var/www/html/public:ro
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
