@@ -106,7 +106,7 @@
 
     @if($showModal)
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
-            <div class="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+            <div class="max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
                 <h2 class="text-base font-semibold text-slate-900 dark:text-white">{{ $editingId ? 'Edit Assignment' : 'New Assignment' }}</h2>
                 <form wire:submit="save" class="mt-4 space-y-4">
                     <div>
@@ -170,15 +170,15 @@
                                     {{ count($selectedServers) }} selected
                                 </span>
                             </div>
-                            <input x-model="q" type="search" placeholder="Search server or asset code..."
+                            <input x-model="q" type="search" placeholder="Search server, asset, or IP..."
                                    class="mb-2 block w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800">
                             <div class="max-h-36 overflow-y-auto space-y-1 pr-1">
                                 @foreach($servers as $srv)
-                                    <label x-show="q === '' || '{{ strtolower($srv->hostname.' '.$srv->asset_code) }}'.includes(q.toLowerCase())"
+                                    <label x-show="q === '' || '{{ strtolower($srv->hostname.' '.$srv->asset_code.' '.($srv->ip_address ?? '')) }}'.includes(q.toLowerCase())"
                                            class="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-800">
                                         <input type="checkbox" wire:model.live="selectedServers" value="{{ $srv->id }}" class="rounded border-slate-300 text-indigo-600">
                                         <span class="truncate font-medium">{{ $srv->hostname }}</span>
-                                        <span class="ml-auto text-[10px] font-mono text-slate-400">{{ $srv->asset_code }}</span>
+                                        <span class="ml-auto text-[10px] font-mono text-slate-400">{{ $srv->ip_address ?? $srv->asset_code }}</span>
                                     </label>
                                 @endforeach
                             </div>
@@ -191,21 +191,19 @@
                                     {{ count($selectedVms) }} selected
                                 </span>
                             </div>
-                            <input x-model="q" type="search" placeholder="Search VM or host..."
+                            <input x-model="q" type="search" placeholder="Search VM, IP, or host..."
                                    class="mb-2 block w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800">
                             <div class="max-h-36 overflow-y-auto space-y-1 pr-1">
-                                @forelse($availableVms as $vm)
-                                    <label x-show="q === '' || '{{ strtolower($vm->vm_name.' '.($vm->physicalServer?->hostname ?? '')) }}'.includes(q.toLowerCase())"
+                                @foreach($vms as $vm)
+                                    <label x-show="q === '' || '{{ strtolower($vm->vm_name.' '.($vm->ip_address ?? '').' '.($vm->physicalServer?->hostname ?? '')) }}'.includes(q.toLowerCase())"
                                            class="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-800">
                                         <input type="checkbox" wire:model.live="selectedVms" value="{{ $vm->id }}" class="rounded border-slate-300 text-indigo-600">
                                         <span class="truncate font-medium">{{ $vm->vm_name }}</span>
-                                        <span class="ml-auto text-[10px] text-slate-400">{{ $vm->physicalServer?->hostname ?? '—' }}</span>
+                                        <span class="ml-auto text-[10px] font-mono text-slate-400">
+                                            {{ $vm->ip_address ?? '—' }} · {{ $vm->physicalServer?->hostname ?? '—' }}
+                                        </span>
                                     </label>
-                                @empty
-                                    <p class="px-2 py-4 text-center text-xs text-slate-400">
-                                        {{ empty($selectedServers) ? 'Pilih Physical Server terlebih dahulu.' : 'Tidak ada VM pada server terpilih.' }}
-                                    </p>
-                                @endforelse
+                                @endforeach
                             </div>
                         </div>
                     </div>

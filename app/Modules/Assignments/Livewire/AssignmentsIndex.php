@@ -45,23 +45,6 @@ class AssignmentsIndex extends Component
     public function updatingVmFilter(): void { $this->resetPage(); }
     public function updatingOnlyOverdue(): void { $this->resetPage(); }
 
-    public function updatedSelectedServers(): void
-    {
-        if (empty($this->selectedServers)) {
-            $this->selectedVms = [];
-
-            return;
-        }
-
-        $validVmIds = VirtualMachine::query()
-            ->whereIn('physical_server_id', array_map('intval', $this->selectedServers))
-            ->pluck('id')
-            ->map(fn ($id) => (string) $id)
-            ->toArray();
-
-        $this->selectedVms = array_values(array_intersect($this->selectedVms, $validVmIds));
-    }
-
     public function openCreate(): void
     {
         $this->authorize('create', Assignment::class);
@@ -164,20 +147,11 @@ class AssignmentsIndex extends Component
             ->when($this->onlyOverdue, fn ($q) => $q->whereDate('due_date', '<', today())->whereNotIn('status', ['completed', 'cancelled']))
             ->latest();
 
-        $availableVms = empty($this->selectedServers)
-            ? collect()
-            : VirtualMachine::query()
-                ->with('physicalServer:id,hostname')
-                ->whereIn('physical_server_id', array_map('intval', $this->selectedServers))
-                ->orderBy('vm_name')
-                ->get(['id', 'vm_name', 'physical_server_id']);
-
         return view('modules.assignments.index', [
             'assignments' => $query->paginate(10),
             'members' => MemberProfile::query()->where('status', 'active')->orderBy('full_name')->get(['id', 'full_name', 'employee_id']),
-            'servers' => PhysicalServer::query()->orderBy('hostname')->get(['id', 'hostname', 'asset_code']),
-            'vms' => VirtualMachine::query()->with('physicalServer:id,hostname')->orderBy('vm_name')->get(['id', 'vm_name', 'physical_server_id']),
-            'availableVms' => $availableVms,
+            'servers' => PhysicalServer::query()->orderBy('hostname')->get(['id', 'hostname', 'asset_code', 'ip_address']),
+            'vms' => VirtualMachine::query()->with('physicalServer:id,hostname')->orderBy('vm_name')->get(['id', 'vm_name', 'ip_address', 'physical_server_id']),
         ]);
     }
 }
